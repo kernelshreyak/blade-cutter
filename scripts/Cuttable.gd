@@ -4,7 +4,7 @@ class_name Cuttable
 @export var min_cut_speed := 2.5
 @export var density := 1.0
 @export var separation_impulse_scale := 0.12
-@export var debug_print_stats := true
+@export var debug_print_stats := false
 @export var max_cut_depth := 5
 @export var piece_lifetime_seconds := 12.0
 @export var auto_remove_after := 0.0
@@ -212,7 +212,7 @@ func _update_mass_from_mesh(mesh: Mesh) -> void:
 
 func _make_default_cap_material() -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.8, 0.08, 0.035)
+	material.albedo_color = Color(0.876, 0.29, 0.086, 1.0)
 	material.roughness = 0.72
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return material

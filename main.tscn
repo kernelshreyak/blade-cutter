@@ -99,6 +99,7 @@ surface_material_override/0 = SubResource("StandardMaterial3D_cuttable")
 shape = SubResource("BoxShape3D_0xm2m")
 
 [node name="DebugDraw" type="Node3D" parent="." unique_id=13047997]
+visible = false
 script = ExtResource("4_debug")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=635824948]

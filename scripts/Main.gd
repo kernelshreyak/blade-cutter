@@ -6,6 +6,7 @@ const CUTTABLE_SCENE := preload("res://scenes/Cuttable.tscn")
 @export var blade_path: NodePath = NodePath("Blade")
 @export var camera_path: NodePath = NodePath("Camera3D")
 @export var debug_draw_path: NodePath = NodePath("DebugDraw")
+@export var debug_print_stats := false
 
 var _cuttable_parent: Node3D
 var _blade: Blade
@@ -79,9 +80,9 @@ func _spawn_cuttable(node_name: String, mesh: Mesh, material: Material, spawn_po
 func _on_cut_debug_requested(plane_origin: Vector3, plane_normal: Vector3, intersection_segments: Array, stats: Dictionary) -> void:
 	if _debug_draw != null:
 		_debug_draw.draw_cut(plane_origin, plane_normal, intersection_segments)
-
-	if stats.has("before") and stats.has("after"):
-		print("[Main] Slice stats: ", stats)
+	if debug_print_stats:
+		if stats.has("before") and stats.has("after"):
+			print("[Main] Slice stats: ", stats)
 
 
 func _make_box_mesh(size: Vector3) -> BoxMesh:
