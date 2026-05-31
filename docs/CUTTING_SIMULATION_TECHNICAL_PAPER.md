@@ -1,12 +1,37 @@
-# A Real-Time Mesh Cutting Prototype in Godot 4.6
+# A Real-Time Mesh Cutting Prototype in Godot 4
 
 ## Abstract
 
-This project implements a real-time 3D knife cutting simulation in Godot 4.6 using only GDScript and the built-in 3D physics stack. The central contribution is a complete mesh slicing pipeline: collision-driven cut detection, triangle-plane clipping, interpolation of vertex attributes, reconstruction of closed intersection loops, cap triangulation, rigid body replacement, convex collision generation, and physically damped separation of the resulting pieces.
+Real-time mesh cutting is a challenging problem that combines computational geometry, collision detection, mesh reconstruction, and rigid-body simulation. This paper presents a complete runtime mesh slicing system implemented in Godot 4.6 using only GDScript and the built-in physics engine. The system supports collision-driven cutting, triangle-plane clipping, interpolation of geometric attributes, reconstruction of closed intersection contours, cap generation, runtime mesh reconstruction, collision shape generation, and physical separation of resulting fragments.
 
-The prototype prioritizes correctness and explainability over visual polish. Objects use flat base-color materials, which keeps attention on geometry generation and physical behavior. Generated meshes remain closed by construction when the input mesh is manifold and the cut plane intersects it in valid loops.
+The implementation is designed as an educational and reproducible prototype rather than a production-optimized solution. Particular emphasis is placed on algorithmic clarity, modular architecture, and numerical robustness. The resulting system can slice arbitrary manifold meshes in real time, generating watertight output geometry suitable for subsequent physical simulation.
 
-## System Overview
+The project demonstrates that a complete mesh-cutting pipeline can be implemented entirely within Godot's scripting environment without external geometry libraries or native extensions. The paper discusses the underlying algorithms, system architecture, implementation tradeoffs, current limitations, and potential directions for future development.
+
+# Introduction
+
+Interactive destruction and cutting systems are a long-standing challenge in computer graphics, game development, and physically based simulation. While modern game engines provide mature support for rigid-body dynamics, collision detection, and rendering, they typically do not include built-in facilities for runtime modification of arbitrary mesh topology. As a result, implementing convincing cutting behavior requires combining techniques from computational geometry, numerical simulation, and real-time physics.
+
+A cutting operation differs fundamentally from conventional collision response. Instead of merely detecting contact between objects, the simulation must determine how a geometric surface intersects a solid volume, generate new boundary geometry along the intersection, reconstruct valid output meshes, and update the physical representation of the resulting fragments. These requirements make real-time mesh cutting significantly more complex than standard rigid-body interactions.
+
+The objective of this project is to investigate whether a complete runtime mesh slicing pipeline can be implemented using only Godot 4.6 and GDScript, without external geometry libraries, native extensions, or custom engine modifications. The resulting prototype focuses on algorithmic correctness, modular system design, and educational value rather than production-level optimization.
+
+The implemented system allows a user-controlled knife to slice arbitrary cuttable objects during runtime. When a valid cutting motion is detected, the target mesh is intersected by a cutting plane derived from the blade's orientation and motion. The mesh is then partitioned into two closed fragments through triangle-plane clipping, intersection loop reconstruction, cap generation, and mesh rebuilding. The original object is replaced by two independent rigid bodies that participate in the physics simulation as separate entities.
+
+Several design goals guided the development of the prototype:
+
+* Support real-time slicing of arbitrary manifold meshes.
+* Preserve geometric continuity through watertight mesh reconstruction.
+* Generate valid collision geometry for resulting fragments.
+* Remain entirely within the standard Godot 4.6 toolchain.
+* Maintain readable and well-structured code suitable for study and experimentation.
+
+Although the current implementation is intended primarily as a technical demonstration, the underlying architecture provides a foundation for more advanced systems involving material properties, fracture mechanics, soft-body interactions, procedural destruction, and physically motivated cutting behavior.
+
+The remainder of this paper describes the architecture of the system, the geometric algorithms used for mesh slicing, the integration with Godot's physics engine, and the limitations and future directions of the prototype.
+
+
+## Architecture Overview
 
 The simulation is split into four responsibilities:
 

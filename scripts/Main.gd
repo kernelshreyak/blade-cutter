@@ -94,7 +94,7 @@ func _make_cylinder_mesh() -> CylinderMesh:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.5
 	mesh.bottom_radius = 0.5
-	mesh.height = 4.2
+	mesh.height = 2.0
 	mesh.radial_segments = 32
 	mesh.rings = 1
 	return mesh

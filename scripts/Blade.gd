@@ -46,16 +46,12 @@ func _ready() -> void:
 		_area.monitorable = true
 
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	global_position = Vector3(0, 2, 5)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_move_from_mouse(event.relative)
-	elif event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_translate_in_camera_depth(-depth_mouse_sensitivity * 18.0)
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_translate_in_camera_depth(depth_mouse_sensitivity * 18.0)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
 			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -66,7 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	_apply_keyboard_motion(delta)
 	_apply_keyboard_rotation(delta)
-
+	
 	_frame_displacement = global_position - _previous_position
 	velocity = _frame_displacement / maxf(delta, 0.0001)
 	_frame_can_cut = _has_active_cut_motion()
@@ -234,33 +230,20 @@ func _apply_keyboard_motion(delta: float) -> void:
 	if Input.is_key_pressed(KEY_PAGEDOWN):
 		global_position += Vector3.DOWN * keyboard_lateral_speed * delta
 
-
 func _apply_keyboard_rotation(delta: float) -> void:
-	var pitch := 0.0
-	var yaw := 0.0
-	var roll := 0.0
+	var amount := rotation_speed * delta
 
 	if Input.is_key_pressed(KEY_W):
-		pitch += 1.0
+		rotate_object_local(Vector3.FORWARD, amount)
+
 	if Input.is_key_pressed(KEY_S):
-		pitch -= 1.0
-	if Input.is_key_pressed(KEY_D):
-		yaw += 1.0
+		rotate_object_local(Vector3.FORWARD, -amount)
+
 	if Input.is_key_pressed(KEY_A):
-		yaw -= 1.0
-	if Input.is_key_pressed(KEY_E):
-		roll += 1.0
-	if Input.is_key_pressed(KEY_Q):
-		roll -= 1.0
+		rotate_object_local(Vector3.RIGHT, amount)
 
-	var amount := rotation_speed * delta
-	if pitch != 0.0:
-		rotate_object_local(Vector3.RIGHT, pitch * amount)
-	if yaw != 0.0:
-		rotate_object_local(Vector3.UP, yaw * amount)
-	if roll != 0.0:
-		rotate_object_local(Vector3.FORWARD, roll * amount)
-
+	if Input.is_key_pressed(KEY_D):
+		rotate_object_local(Vector3.RIGHT, -amount)
 
 func _update_speed_label() -> void:
 	if _speed_label != null:
@@ -313,10 +296,33 @@ func _try_cut(body: Object) -> void:
 func _has_active_cut_motion() -> bool:
 	if _frame_displacement.length() < min_cut_displacement:
 		return false
+
 	if velocity.length() < min_cut_speed:
 		return false
 
-	# The sheet-like blade cuts only when it is moving through its broad plane.
-	# Resting overlap, slow nudges, and motion mostly along the blade face do not cut.
-	var plane_cross_speed := absf(velocity.dot(get_cut_plane_normal()))
-	return plane_cross_speed >= min_plane_cross_speed
+	var motion_dir := velocity.normalized()
+
+	# Current cut plane normal (blade face normal)
+	var plane_cross_speed := absf(
+		velocity.dot(get_cut_plane_normal())
+	)
+
+	if plane_cross_speed < min_plane_cross_speed:
+		return false
+
+	# Blade geometry:
+	# X = thickness (face normal)
+	# Y = edge direction
+	# Z = blade length
+
+	var edge_dir := global_transform.basis.y.normalized()
+
+	var edge_alignment := absf(
+		motion_dir.dot(edge_dir)
+	)
+
+	# Must be moving substantially in edge direction
+	if edge_alignment < 0.5:
+		return false
+
+	return true
